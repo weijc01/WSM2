@@ -12,6 +12,11 @@ GAME_MODE_IDS = [
     "hotseat",
 ]
 
+KNOWN_LEVEL_IDS = [
+    "track17_1",
+    "track17_1_rev",
+]
+
 INSTALL_NAMES = [
     "Wreckfest 2 Dedicated Server",
     "Wreckfest2 Dedicated Server",
@@ -105,14 +110,15 @@ def _relative(base, path):
 
 def get_wf2_game_data(install_path):
     base = Path(install_path) if install_path else Path()
-    levels = []
+    levels = list(KNOWN_LEVEL_IDS)
     weather = []
     ai_sets = ["runtime/career/ai-class-all.aist"]
     car_types = []
     cup_loops = []
     if base.is_dir():
         data = base / "data" / "property"
-        levels = sorted({_relative(base, p) for p in data.glob("event/**/*.evse")})
+        levels.extend(_relative(base, p) for p in data.glob("event/**/*.evse"))
+        levels = sorted(set(levels))
         weather = sorted({_relative(base, p) for p in data.glob("weather/*.weat")})
         ai_sets += sorted({_relative(base, p) for p in data.glob("career/**/*.aist")})
         car_types = sorted({p.name for p in (base / "data" / "vehicle").iterdir() if p.is_dir()}) if (base / "data" / "vehicle").is_dir() else []

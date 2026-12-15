@@ -1,4 +1,4 @@
-﻿# German UI strings
+# German UI strings
 Register-Language 'de' @{
     'WSM2 - Wreckfest 2 Server Manager' = 'WSM2 - Wreckfest 2 Server Manager'
     'Server' = 'Server'
@@ -121,6 +121,13 @@ Register-Language 'de' @{
     'Bladeren...' = 'Durchsuchen...'
     'Automatisch detecteren' = 'Automatisch erkennen'
     'Instellingen opslaan' = 'Einstellungen speichern'
+    'Server bijwerken' = 'Server aktualisieren'
+    'Server-update gestart ({0}).' = 'Server-Update gestartet ({0}).'
+    'Server-installatiemap niet gevonden: {0}' = 'Server-Installationsordner nicht gefunden: {0}'
+    'Geen SteamCMD gevonden en geen Wreckfest 2-installatie om van te kopiëren.' = 'Kein SteamCMD gefunden und keine Wreckfest-2-Installation zum Kopieren.'
+    'Kopiëren van Wreckfest 2-bestanden naar dedicated server...' = 'Wreckfest-2-Dateien werden auf den Dedicated Server kopiert...'
+    'Update voltooid (exitcode %errorlevel%)' = 'Update abgeschlossen (Exitcode %errorlevel%)'
+    'De server draait nog. Stop de server eerst voordat je de server bijwerkt.' = 'Der Server läuft noch. Stoppe den Server, bevor du ihn aktualisierst.'
     'Profielen (naam, save-dir, modus)' = 'Profile (Name, Save-dir, Modus)'
     'Naam' = 'Name'
     'Save-dir' = 'Save-dir'

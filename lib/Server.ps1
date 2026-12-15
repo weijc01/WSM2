@@ -116,3 +116,55 @@ function Get-LogFileTail {
         return ''
     }
 }
+
+function Start-WF2ServerUpdate {
+    param(
+        [Parameter(Mandatory)][string]$InstallPath,
+        [string]$SteamCmdExe = '',
+        [string]$GameInstallPath = ''
+    )
+    if (-not (Test-Path -LiteralPath $InstallPath)) {
+        throw ((T 'Server-installatiemap niet gevonden: {0}') -f $InstallPath)
+    }
+
+    $launcher = Join-Path ([System.IO.Path]::GetTempPath()) 'WSM2_update_server.cmd'
+    if ($SteamCmdExe -and (Test-Path -LiteralPath $SteamCmdExe)) {
+        $lines = @(
+            '@echo off'
+            'title Wreckfest 2 Server Update'
+            "`"$SteamCmdExe`" +force_install_dir `"$InstallPath`" +login anonymous +app_update 3519390 validate +quit"
+            'echo.'
+            "echo === $(T 'Update voltooid (exitcode %errorlevel%)') ==="
+            "echo $(T 'Druk op een toets om dit venster te sluiten.')"
+            'pause >nul'
+        )
+        [System.IO.File]::WriteAllText($launcher, ($lines -join "`r`n"), (New-Object System.Text.UTF8Encoding($false)))
+        Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', 'start', '"Wreckfest 2 Server Update"', "`"$launcher`"" -WorkingDirectory $InstallPath | Out-Null
+        return 'steamcmd'
+    }
+
+    if (-not $GameInstallPath -or -not (Test-Path -LiteralPath (Join-Path $GameInstallPath 'Wreckfest2.exe'))) {
+        throw (T 'Geen SteamCMD gevonden en geen Wreckfest 2-installatie om van te kopiëren.')
+    }
+
+    $srcData = Join-Path $GameInstallPath 'data'
+    $dstData = Join-Path $InstallPath 'data'
+    $srcExe = Join-Path $GameInstallPath 'Wreckfest2.exe'
+    $dstExe = Join-Path $InstallPath 'Wreckfest2.exe'
+    $lines = @(
+        '@echo off'
+        'title Wreckfest 2 Server Update'
+        "echo $(T 'Kopiëren van Wreckfest 2-bestanden naar dedicated server...')"
+        "copy /y `"$srcExe`" `"$dstExe`""
+        "copy /y `"$GameInstallPath\data*.rpck`" `"$InstallPath\`" >nul"
+        "robocopy `"$GameInstallPath`" `"$InstallPath`" *.dll *.dat /R:1 /W:1 >nul"
+        "if exist `"$srcData`" robocopy `"$srcData`" `"$dstData`" /MIR /R:1 /W:1 >nul"
+        'echo.'
+        "echo === $(T 'Update voltooid (exitcode %errorlevel%)') ==="
+        "echo $(T 'Druk op een toets om dit venster te sluiten.')"
+        'pause >nul'
+    )
+    [System.IO.File]::WriteAllText($launcher, ($lines -join "`r`n"), (New-Object System.Text.UTF8Encoding($false)))
+    Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', 'start', '"Wreckfest 2 Server Update"', "`"$launcher`"" -WorkingDirectory $InstallPath | Out-Null
+    return 'copy'
+}

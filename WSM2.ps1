@@ -471,6 +471,7 @@ $script:UI['txtSteamExe'] = New-Text $gInstall 200 62 620
 $btnBrowseSteam = New-Btn $gInstall 'Bladeren...' 830 61 110
 $btnDetect = New-Btn $gInstall 'Automatisch detecteren' 200 100 180
 $btnSaveSettings = New-Btn $gInstall 'Instellingen opslaan' 390 100 180
+$btnUpdateServer = New-Btn $gInstall 'Server bijwerken' 580 100 180
 
 $gProfiles = New-Group $tabSet 'Profielen (naam, save-dir, modus)' 10 190 960 380
 $script:UI['gridProfiles'] = New-Grid $gProfiles 10 22 940 300 @('Naam', 'Save-dir', 'Modus (community/local)')
@@ -1236,6 +1237,24 @@ $btnDetect.Add_Click({
     $steam = Find-SteamExe
     if ($steam) { $script:UI['txtSteamExe'].Text = $steam }
 })
+$btnUpdateServer.Add_Click({
+    try {
+        $install = [string]$script:UI['txtInstallPath'].Text
+        if (-not $install) { Show-Err ((T 'Server-installatiemap niet gevonden: {0}') -f $install); return }
+        $running = Get-RunningServerProcess -InstallPath $install
+        if ($running.Count -gt 0) {
+            $msg = if ($running.Count -eq 1) { T 'De server draait nog (1 proces). Wil je de server stoppen en doorgaan met opslaan?' } else { (T 'De server draait nog ({0} processen). Wil je de server stoppen en doorgaan met opslaan?') -f $running.Count }
+            $r = [System.Windows.Forms.MessageBox]::Show($msg, 'WSM2', [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Warning)
+            if ($r -ne [System.Windows.Forms.DialogResult]::Yes) { return }
+            Stop-WF2Server -InstallPath $install | Out-Null
+            Start-Sleep -Milliseconds 500
+        }
+        $steamCmd = Find-SteamCmdExe
+        $game = Find-WF2GameInstall
+        $mode = Start-WF2ServerUpdate -InstallPath $install -SteamCmdExe $steamCmd -GameInstallPath $game
+        $script:UI['statusLabel'].Text = ((T 'Server-update gestart ({0}).') -f $mode)
+    } catch { Show-Err $_.Exception.Message }
+})
 $btnBrowseInstall.Add_Click({
     $f = New-Object System.Windows.Forms.FolderBrowserDialog
     if ($f.ShowDialog() -eq 'OK') { $script:UI['txtInstallPath'].Text = $f.SelectedPath }
@@ -1313,3 +1332,4 @@ if ($env:WSM2_SELFTEST -eq '1') {
 
 [void]$form.ShowDialog()
 $timer.Stop()
+

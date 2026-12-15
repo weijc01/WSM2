@@ -55,11 +55,38 @@ function Find-SteamExe {
     return $null
 }
 
+function Find-WF2GameInstall {
+    foreach ($lib in Get-SteamLibraries) {
+        $p = Join-Path $lib 'Wreckfest 2'
+        if (Test-Path -LiteralPath (Join-Path $p 'Wreckfest2.exe')) { return $p }
+    }
+    $def = 'C:\Program Files (x86)\Steam\steamapps\common\Wreckfest 2'
+    if (Test-Path -LiteralPath (Join-Path $def 'Wreckfest2.exe')) { return $def }
+    return $null
+}
+
+function Find-SteamCmdExe {
+    $candidates = @(
+        (Join-Path $PSScriptRoot '..\steamcmd\steamcmd.exe'),
+        'C:\steamcmd\steamcmd.exe',
+        'C:\Program Files (x86)\Steam\steamcmd\steamcmd.exe',
+        'C:\Program Files\Steam\steamcmd\steamcmd.exe',
+        'C:\Tools\steamcmd\steamcmd.exe'
+    )
+    foreach ($c in $candidates) {
+        if ($c -and (Test-Path -LiteralPath $c)) { return (Resolve-Path -LiteralPath $c).Path }
+    }
+    $cmd = Get-Command steamcmd.exe, steamcmd -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($cmd) { return $cmd.Source }
+    return $null
+}
+
 function Get-WF2GameData {
     param([string]$InstallPath)
 
+    $knownLevels = @('track17_1', 'track17_1_rev')
     $data = [ordered]@{
-        Levels        = @()
+        Levels        = @($knownLevels)
         Weather       = @()
         AiSets        = @()
         GameModes     = @('bangerrace', 'waypointrace', 'suiciderace', 'demolitionderby')
@@ -75,7 +102,7 @@ function Get-WF2GameData {
     # Levels (uit .evse bestandsnamen)
     $eventDir = Join-Path $InstallPath 'data\property\event'
     if (Test-Path -LiteralPath $eventDir) {
-        $lvl = @()
+        $lvl = @($knownLevels)
         Get-ChildItem -LiteralPath $eventDir -Recurse -Filter *.evse -ErrorAction SilentlyContinue | ForEach-Object {
             $lvl += [System.IO.Path]::GetFileNameWithoutExtension($_.Name)
         }
